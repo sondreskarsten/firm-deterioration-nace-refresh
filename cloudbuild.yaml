@@ -1,0 +1,15 @@
+steps:
+  - name: gcr.io/cloud-builders/docker
+    args:
+      - build
+      - --no-cache
+      - -t
+      - europe-north1-docker.pkg.dev/sondreskarsten-d7d14/brreg-pipelines/firm-deterioration-nace-refresh:$SHORT_SHA
+      - -t
+      - europe-north1-docker.pkg.dev/sondreskarsten-d7d14/brreg-pipelines/firm-deterioration-nace-refresh:latest
+      - .
+images:
+  - europe-north1-docker.pkg.dev/sondreskarsten-d7d14/brreg-pipelines/firm-deterioration-nace-refresh:$SHORT_SHA
+  - europe-north1-docker.pkg.dev/sondreskarsten-d7d14/brreg-pipelines/firm-deterioration-nace-refresh:latest
+options:
+  logging: CLOUD_LOGGING_ONLY
