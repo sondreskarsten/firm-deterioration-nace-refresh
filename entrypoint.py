@@ -157,7 +157,7 @@ def run():
         SELECT nace_2digit,
                AVG(konkurs_18mo)::DOUBLE AS base_rate,
                COUNT(*) AS n_obs,
-               TIMESTAMP '{datetime.datetime.utcnow().isoformat()}' AS computed_at,
+               TIMESTAMP '{datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None).isoformat()}' AS computed_at,
                DATE '{snapshot_date}' AS snapshot_date,
                DATE '{cutoff_date}' AS outcome_cutoff_date
         FROM labelled
@@ -183,16 +183,14 @@ def run():
     print(f"  wrote gs://{OUTPUT_BUCKET}/{quarterly} ({sz:,} B)", flush=True)
     print(f"  wrote gs://{OUTPUT_BUCKET}/{latest} ({sz:,} B)", flush=True)
 
-    df = con.sql("SELECT nace_2digit, base_rate, n_obs FROM nace_rates ORDER BY base_rate DESC LIMIT 5").df()
+    rows = con.sql("SELECT nace_2digit, base_rate, n_obs FROM nace_rates ORDER BY base_rate DESC LIMIT 5").fetchall()
     print(f"\n  top-5 highest base rate:")
-    for _, row in df.iterrows():
-        print(f"    {row['nace_2digit']:>4s}  rate={row['base_rate']:.4%}  n={int(row['n_obs']):>7,}",
-              flush=True)
-    df = con.sql("SELECT nace_2digit, base_rate, n_obs FROM nace_rates ORDER BY base_rate ASC LIMIT 5").df()
+    for nace, rate, n in rows:
+        print(f"    {nace:>4s}  rate={rate:.4%}  n={n:>7,}", flush=True)
+    rows = con.sql("SELECT nace_2digit, base_rate, n_obs FROM nace_rates ORDER BY base_rate ASC LIMIT 5").fetchall()
     print(f"\n  bottom-5 lowest base rate:")
-    for _, row in df.iterrows():
-        print(f"    {row['nace_2digit']:>4s}  rate={row['base_rate']:.4%}  n={int(row['n_obs']):>7,}",
-              flush=True)
+    for nace, rate, n in rows:
+        print(f"    {nace:>4s}  rate={rate:.4%}  n={n:>7,}", flush=True)
 
     print(f"\ndone in {time.monotonic()-t0:.0f}s", flush=True)
 
